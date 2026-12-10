@@ -1375,6 +1375,7 @@
         if (left > 0) return;
         clearInterval(partOneInterval);
         const advance = () => {
+          closeNextConfirm();
           saveCurrentAnswer();
           clearSpeakingTimers();
           clearInterval(timerInterval);
@@ -2032,7 +2033,7 @@
       const payload = { questionId:q.id, type:q.type, subType:q.subType, title:q.title, prompt:q.prompt, answer:element.value.trim() };
       const index = answers.findIndex(item => item.questionId === q.id);
       if (index >= 0) answers[index] = payload; else answers.push(payload);
-      localStorage.setItem("examAnswers", JSON.stringify(answers));
+      persistExamAnswers();
       updateSavedCount();
     }
 
@@ -2951,7 +2952,7 @@
       else answers.push(payload);
 
       toggleSelectedOption("#readingOptions .option-btn", option, false);
-      localStorage.setItem("examAnswers", JSON.stringify(answers));
+      persistExamAnswers();
       updateSavedCount();
     }
 
@@ -2977,7 +2978,7 @@
       else answers.push(payload);
 
       toggleSelectedOption("#readingOptions .option-btn", option, true);
-      localStorage.setItem("examAnswers", JSON.stringify(answers));
+      persistExamAnswers();
       updateSavedCount();
     }
 
@@ -2997,7 +2998,7 @@
       else answers.push(payload);
 
       toggleSelectedOption("#listeningOptions .option-btn", option, false);
-      localStorage.setItem("examAnswers", JSON.stringify(answers));
+      persistExamAnswers();
       updateSavedCount();
     }
 
@@ -3023,7 +3024,7 @@
       else answers.push(payload);
 
       toggleSelectedOption("#listeningOptions .option-btn", option, true);
-      localStorage.setItem("examAnswers", JSON.stringify(answers));
+      persistExamAnswers();
       updateSavedCount();
     }
 
@@ -3206,7 +3207,7 @@
                 const values=Array.from(wrap.querySelectorAll(".fill-dropdown")).map(el=>el.value);
                 const payload={questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:values};
                 const ai=answers.findIndex(x=>x.questionId===q.id); if(ai>=0)answers[ai]=payload; else answers.push(payload);
-                localStorage.setItem("examAnswers",JSON.stringify(answers)); updateSavedCount();
+                persistExamAnswers(); updateSavedCount();
               };
               wrap.appendChild(select);
             }
@@ -3221,7 +3222,7 @@
           const bank=(q.options||[]).map((word,index)=>({id:index,word}));
           const passage=document.createElement("div"); passage.className="pte-fill-passage";
           const bankBox=document.createElement("div"); bankBox.className="pte-word-bank";
-          const sync=()=>{const payload={questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:[...selected]};const ai=answers.findIndex(x=>x.questionId===q.id);if(ai>=0)answers[ai]=payload;else answers.push(payload);localStorage.setItem("examAnswers",JSON.stringify(answers));updateSavedCount();};
+          const sync=()=>{const payload={questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:[...selected]};const ai=answers.findIndex(x=>x.questionId===q.id);if(ai>=0)answers[ai]=payload;else answers.push(payload);persistExamAnswers();updateSavedCount();};
           const render=()=>{
             passage.innerHTML=""; bankBox.innerHTML="";
             parts.forEach((part,i)=>{
@@ -3259,7 +3260,7 @@
             const payload = { questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:order.map(v => String(v + 1)) };
             const ai = answers.findIndex(item => item.questionId === q.id);
             if (ai >= 0) answers[ai] = payload; else answers.push(payload);
-            localStorage.setItem("examAnswers", JSON.stringify(answers));
+            persistExamAnswers();
             updateSavedCount();
           };
           const draw = () => {
@@ -3335,7 +3336,7 @@
           Array.from(wrap.children).forEach(el=>{ if(el!==nativeBox) el.remove(); });
           if(nativeBox) nativeBox.classList.add("hidden");
           const line=document.createElement("div"); line.className="dynamic-listening-content"; line.style.lineHeight="2.4";
-          parts.forEach((part,i)=>{line.appendChild(document.createTextNode(part));if(i<parts.length-1){const inp=document.createElement("input");inp.type="text";inp.className="blank-input listening-gap";inp.style.width="130px";inp.value=vals[i]||"";inp.oninput=()=>{const values=Array.from(line.querySelectorAll(".listening-gap")).map(el=>el.value.trim());const payload={questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:values};const ai=answers.findIndex(x=>x.questionId===q.id);if(ai>=0)answers[ai]=payload;else answers.push(payload);localStorage.setItem("examAnswers",JSON.stringify(answers));updateSavedCount();};line.appendChild(inp);}});
+          parts.forEach((part,i)=>{line.appendChild(document.createTextNode(part));if(i<parts.length-1){const inp=document.createElement("input");inp.type="text";inp.className="blank-input listening-gap";inp.style.width="130px";inp.value=vals[i]||"";inp.oninput=()=>{const values=Array.from(line.querySelectorAll(".listening-gap")).map(el=>el.value.trim());const payload={questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:values};const ai=answers.findIndex(x=>x.questionId===q.id);if(ai>=0)answers[ai]=payload;else answers.push(payload);persistExamAnswers();updateSavedCount();};line.appendChild(inp);}});
           wrap.appendChild(line);
         }
         else if (q.subType === "highlight_incorrect_words") {
@@ -3354,7 +3355,7 @@
             const key=String(visibleWordIndex++);
             const s=document.createElement("span");s.textContent=token;s.dataset.wordIndex=key;s.className="incorrect-word";
             if(selected.has(key))s.classList.add("selected");
-            s.onclick=()=>{if(selected.has(key)){selected.delete(key);s.classList.remove("selected");}else{selected.add(key);s.classList.add("selected");} const payload={questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:[...selected]};const ai=answers.findIndex(x=>x.questionId===q.id);if(ai>=0)answers[ai]=payload;else answers.push(payload);localStorage.setItem("examAnswers",JSON.stringify(answers));};
+            s.onclick=()=>{if(selected.has(key)){selected.delete(key);s.classList.remove("selected");}else{selected.add(key);s.classList.add("selected");} const payload={questionId:q.id,type:q.type,subType:q.subType,title:q.title,prompt:q.prompt,answer:[...selected]};const ai=answers.findIndex(x=>x.questionId===q.id);if(ai>=0)answers[ai]=payload;else answers.push(payload);persistExamAnswers();};
             transcript.appendChild(s);
           });
           wrap.appendChild(transcript);
@@ -3375,6 +3376,15 @@
       updateFinishButton();
       startTimer();
       startPartOneTimer();
+    }
+
+    // Keep full audio in memory for final submission; Web Storage has a small quota.
+    function persistExamAnswers() {
+      try {
+        localStorage.setItem("examAnswers", JSON.stringify(answers.map(({speakingAudio,...answer})=>answer)));
+      } catch (error) {
+        console.warn("Answer checkpoint unavailable; full responses retained in memory:", error.name);
+      }
     }
 
     function saveCurrentAnswer() {
@@ -3442,7 +3452,7 @@
         answers.push(answerPayload);
       }
 
-      localStorage.setItem("examAnswers", JSON.stringify(answers));
+      persistExamAnswers();
       updateSavedCount();
     }
 
@@ -3475,6 +3485,7 @@
         if (!listeningAudioEnded) return;
       }
 
+      closeNextConfirm();
       saveCurrentAnswer();
       clearSpeakingTimers();
       stopVoiceAnimation();
