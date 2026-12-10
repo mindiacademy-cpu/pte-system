@@ -2361,7 +2361,6 @@ if (process.argv[2] === "rescore") {
 } else {
   app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
-    auditStoredExam("EX159255").catch(error=>console.error("EX159255 audit failed:",error.message));
 
   });
 }
